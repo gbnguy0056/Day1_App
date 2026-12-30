@@ -61,13 +61,14 @@ function place(taskId, start, len, days) {
     if (t.cat === "sleep") s = S.bed;
     else { const n = U.vd === today ? rel(nowMin()) : 0, g = timeline().find((b) => b.gap && b.mins >= len && rel(b.start) + b.mins - len >= n); s = g ? mod(dayStart() + Math.max(rel(g.start), Math.ceil(n / 15) * 15)) : dayStart(); }
   }
-  const a = findSlot(s, len);
+  const a = slotIn(blocks(), s, len);
   if (a == null) { render(); return say("No single gap of " + dur(len) + " is free. Make it shorter or move something."); }
   change(() => {
     const b = { id: uid(), task: t.id, name: t.name, cat: t.cat, side: t.side ?? DEF_SIDE[t.cat], start: s, mins: len, goal: t.goal || goalFor(t.name) };
+    const day = own(U.vd); // stored first, so the new repeat doesn't fill this day as well
     if (days) days.forEach((d) => repeatOn(b, d)); // the repeat keeps the time you asked for, even if this day needs another
     b.start = a;
-    own(U.vd).push(b);
+    day.push(b);
   }, t.name + " added at " + hm(a) + (days ? ", " + daysText(days) : U.vd === today ? "" : ", " + dayName(U.vd).toLowerCase()) + ".");
 }
 function setBlock(id, start, len, quiet) {
@@ -92,7 +93,7 @@ function repeatOn(b, d) {
     if (!r.days.length) { delete S.repeats[r.id]; delete b.rep; }
   } else {
     r.days = [...r.days, d].sort();
-    laterDays().forEach((k) => { if (dow(k) === d && k >= r.from && !clash(S.days[k], r.start, r.mins).length) S.days[k].push({ ...r, id: r.id + "-" + k, rep: r.id, days: undefined, from: undefined }); });
+    laterDays().forEach((k) => { if (dow(k) !== d || k < r.from) return; const start = slotIn(S.days[k], r.start, r.mins); if (start != null) S.days[k].push({ ...r, id: r.id + "-" + k, rep: r.id, start, days: undefined, from: undefined }); });
   }
 }
 function markSet(k, i, noRest) {

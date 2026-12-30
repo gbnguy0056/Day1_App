@@ -36,11 +36,12 @@ const is = (what, got, want) => { const ok = JSON.stringify(got) === JSON.string
 
   // repeating blocks and the week
   await type("gym every mon and wed 17:00");
-  is("a repeat keeps its time when today is busy", await p.evaluate(() => [blocks(), dayOf("2027-01-06")].map((d) => d.filter((x) => x.name === "Gym").map((x) => hm(x.start)))), [[], ["17:00"]]);
+  is("a repeat keeps its time when today is busy", await p.evaluate(() => [blocks(), dayOf("2027-01-06")].map((d) => d.filter((x) => x.name === "Gym").map((x) => hm(x.start)))), [["16:30"], ["17:45"]]);
   await p.evaluate(() => A.undo());
   await type("football every fri and sat 16:30 to 17:15");
   is("a repeat fills the right days only", await p.evaluate(() => Array.from({ length: 8 }, (_, i) => addDays(today, i)).filter((k) => dayOf(k).some((x) => x.name === "Football"))), ["2027-01-01", "2027-01-02"]);
   await p.evaluate(() => { U.vd = "2027-01-02"; const x = findB(dayOf(U.vd).find((y) => y.name === "Football").id); A.rm(x.id); });
+  is("and only once each", await p.evaluate(() => dayOf("2027-01-01").filter((x) => x.name === "Football").length), 1);
   is("removing one day keeps the others", await p.evaluate(() => ["2027-01-01", "2027-01-02", "2027-01-08", "2027-01-09"].map((k) => dayOf(k).some((x) => x.name === "Football"))), [true, false, true, true]);
   await p.evaluate(() => { U.vd = "2027-01-01"; const id = dayOf(U.vd).find((y) => y.name === "Football").id; setBlock(id, 1080, 60); A.repall(id); });
   is("a new time can be used every week", await p.evaluate(() => dayOf("2027-01-08").filter((x) => x.name === "Football").map((x) => hm(x.start) + " " + x.mins)), ["18:00 60"]);

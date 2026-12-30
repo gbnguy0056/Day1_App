@@ -7,11 +7,14 @@ const phaseOf = (k) => { const p = prefs(); return +k.slice(0, 4) <= p.until ? {
 // ---- days and repeating blocks ----
 const cross = (a, l, b, m) => [-1440, 0, 1440].some((s) => a < b + s + m && b + s < a + l);
 const clash = (list, start, len, skip) => list.filter((b) => b.id !== skip && cross(start, len, b.start, b.mins));
+/** The first free start for a block of this length, from the wanted time onwards. */
+const slotIn = (list, start, len) => { if (len <= 1440) for (let i = 0; i < 96; i++) { const t = mod(Math.round(start / 15) * 15 + i * 15); if (!clash(list, t, len).length) return t; } return null; };
 /** A day nobody has touched yet, filled from the repeating blocks. */
 function projected(k) {
   const out = [];
   Object.values(S.repeats).filter((r) => r.days.includes(dow(k)) && r.from <= k).sort((a, b) => a.start - b.start).forEach((r) => {
-    if (!clash(out, r.start, r.mins).length) out.push({ id: r.id + "-" + k, rep: r.id, task: r.task, name: r.name, cat: r.cat, side: r.side, goal: r.goal, start: r.start, mins: r.mins });
+    const start = slotIn(out, r.start, r.mins); // two repeats at the same time: the later one takes the next gap
+    if (start != null) out.push({ id: r.id + "-" + k, rep: r.id, task: r.task, name: r.name, cat: r.cat, side: r.side, goal: r.goal, start, mins: r.mins });
   });
   return out;
 }
@@ -21,7 +24,6 @@ const own = (k) => S.days[k] || (S.days[k] = dayOf(k));
 const blocks = () => dayOf(U.vd);
 const used = () => blocks().reduce((s, b) => s + b.mins, 0);
 const fits = (start, len, skip) => len <= 1440 && !clash(blocks(), start, len, skip).length;
-const findSlot = (start, len, skip) => { for (let i = 0; i < 96; i++) { const t = mod(Math.round(start / 15) * 15 + i * 15); if (fits(t, len, skip)) return t; } return null; };
 const sideOf = (b) => b.side ?? DEF_SIDE[b.cat] ?? "";
 const split2 = (list) => { let b = 0, p = 0; list.forEach((x) => { const s = sideOf(x); if (s === "B") b += x.mins; else if (s === "P") p += x.mins; }); return { b, p, share: b + p ? Math.round((b / (b + p)) * 100) : null }; };
 const onTarget = (sh, k) => { if (sh == null) return false; const f = phaseOf(k); return f.side === "B" ? sh >= f.min : 100 - sh >= f.min; };
