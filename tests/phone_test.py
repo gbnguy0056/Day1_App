@@ -127,6 +127,36 @@ time.sleep(32)
 check(p("PHONE.checkPin('2468')") == "ok", "then the right PIN opens it")
 p("U.open=true;render()")
 
+# a backup file, out and back in through the phone's own file picker
+def tap(*names, secs=25):
+    """Taps the first thing on the screen with one of these labels."""
+    def look():
+        sh("uiautomator dump /sdcard/ui.xml")
+        x = sh("cat /sdcard/ui.xml")
+        for n in names:
+            m = re.search(r'<node[^>]*(?:text|content-desc)="' + n + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x, re.I)
+            if m: a, b, c, d = map(int, m.groups()); sh(f"input tap {(a + c) // 2} {(b + d) // 2}"); return n
+    r = until(look, secs)
+    if not r: shot("x-no-" + re.sub(r"\W", "", names[0])); print("couldn't find", names)
+    time.sleep(2)
+    return r
+for word in ("", "open sesame"):
+    before = p("saveNow(),JSON.stringify(split(S))")
+    p(f"PHONE.saveBackup('{word}')"); time.sleep(4)
+    tap("Save"); name = "day1-backup-" + p("today") + ("-locked" if word else "") + ".json"
+    check(until(lambda: name in sh("ls /sdcard/Download /sdcard/Documents"), 15), "a backup file is saved" + (", locked" if word else ""), sh("ls /sdcard/Download /sdcard/Documents"))
+    p("change(()=>{S.habits={};S.journal={};S.tasks={}});saveNow();go('settings','backup');A.restorefile()"); time.sleep(4)
+    tap(name)
+    if word:
+        check(until(lambda: p("RS.step") == "locked", 15), "a locked file asks for its password")
+        p("PHONE.unlockBackup('wrong')"); check(until(lambda: "doesn't open" in p("RS.msg"), 15), "a wrong password is refused")
+        p(f"PHONE.unlockBackup('{word}')")
+    check(until(lambda: p("RS.step") == "ask", 20), "the file is read, and asks before replacing anything", p("JSON.stringify([RS.step,RS.msg])"))
+    time.sleep(0.5); shot("13-restore" + ("-locked" if word else ""))
+    p("A.restoreyes()")
+    check(p("JSON.stringify(split(S))") == before, "restoring brings everything back")
+check(p("JSON.parse(PHONE.copies()).some(c=>c.includes('before-restore'))"), "a copy from before the restore is kept")
+
 # the backup email
 hear = "window.heard=[];if(!window.ph0){window.ph0=phone;phone=(k,v)=>{if(k==='mailDone')heard.push(v.step+':'+v.err);ph0(k,v)}}"
 p(hear)
