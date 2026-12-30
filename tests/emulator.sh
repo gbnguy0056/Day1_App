@@ -17,7 +17,8 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell input keyevent 82
 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit 1
-sudo -E env "PATH=$PATH" timeout 900 python3 tests/phone_test.py "$API"
+sudo sysctl -qw net.ipv4.ip_unprivileged_port_start=0
+timeout 900 python3 tests/phone_test.py "$API"
 R=$?
 adb logcat -d -s AndroidRuntime:E chromium:E > out/crashes.log
 adb emu kill > /dev/null 2>&1

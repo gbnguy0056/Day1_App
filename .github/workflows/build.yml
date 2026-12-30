@@ -38,7 +38,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          pip install --quiet aiosmtpd websocket-client
+          python3 -m pip install --quiet aiosmtpd websocket-client
           bash tests/emulator.sh ${{ matrix.android }} 2>&1 | tee out/phone.log; exit ${PIPESTATUS[0]}
 
       - name: Hand over the results
