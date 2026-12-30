@@ -16,6 +16,7 @@ function render() {
   if (S.meta.ready && U.view === "page") hint();
 }
 function go(view, id) {
+  document.activeElement?.blur(); // or the keyboard would follow you to the next part
   U.view = view;
   if (view === "page") { if (id && SECTIONS.some((s) => s.id === id)) U.tab = groupOf(id); U.sel = null; }
   if (view === "settings") EM = { ...EM, msg: "", edit: false };

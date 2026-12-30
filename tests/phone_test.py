@@ -108,7 +108,7 @@ p("$('q').value='';go('page','mny')"); sh("input keyevent 4"); time.sleep(1)
 check(p("U.tab") == "day", "Back returns to the day")
 
 # reminders
-soon = p("(()=>{const d=new Date(Date.now()+75000);const a=keyOf(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());sentList='x';PHONE.remind(JSON.stringify([{at:a,ch:'blocks',tag:'t',title:'Test block',text:'Starts now',go:'mny'}]));return a})()")
+soon = p("(()=>{const d=new Date(Date.now()+75000);const a=keyOf(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());window.sendReminders=()=>{};PHONE.remind(JSON.stringify([{at:a,ch:'blocks',tag:'t',title:'Test block',text:'Starts now',go:'mny'}]));return a})()")
 al = sh(f"dumpsys alarm | grep -B2 -A12 '{APP}'")
 check("app.day1page.FIRE" in al, "an alarm is set", al)
 sh("input keyevent 3")

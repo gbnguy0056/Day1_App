@@ -148,7 +148,7 @@ window.phone = (kind, v) => {
   else if (kind === "pin") { U.open = false; U.pinMsg = ""; sentList = ""; sendReminders(); render(); say("The PIN is off."); }
   else if (kind === "saved") say(v ? "Backup file saved." : "The file couldn't be saved. Try another folder.");
   else if (kind === "mail") { if (U.view === "settings" && !EM.busy) render(); }
-  else if (kind === "mailDone") { EM = { ...EM, busy: "", ok: !v.err, msg: v.err || { code: "", approved: "Approved. Your first backup is on its way.", sent: "Sent." }[v.step], edit: v.err ? EM.edit : false }; if (U.view === "settings") render(); if (v.step === "approved" && !v.err) { saveNow(); PHONE.mailNow(); } }
+  else if (kind === "mailDone") { EM = { ...EM, busy: "", ok: !v.err, msg: v.err || { code: "", approved: "Approved. Your first backup is on its way.", sent: "Sent." }[v.step], edit: v.err ? EM.edit : false }; if (U.view === "settings") render(); if (v.step === "approved" && !v.err) { saveNow(); PHONE.mailToday(); } }
   else if (kind === "restore") { if (v === "ready") offer(PHONE.takeBackup()); else { RS = { step: v === "unreadable" ? "" : "locked", msg: v === "wrong" ? "That password doesn't open this file." : v === "unreadable" ? "That file couldn't be opened." : "", data: null }; render(); } }
 };
 /** The phone's Back button: closes what's open, or leaves the app. */

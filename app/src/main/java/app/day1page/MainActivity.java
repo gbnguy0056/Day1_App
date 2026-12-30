@@ -302,6 +302,8 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void mailStart(String json) { work.execute(() -> mailDone("code", Mail.start(MainActivity.this, json))); }
         @JavascriptInterface public void mailApprove(String code) { work.execute(() -> mailDone("approved", Mail.approve(MainActivity.this, code))); }
         @JavascriptInterface public void mailNow() { work.execute(() -> mailDone("sent", Mail.send(MainActivity.this, true))); }
+        /** Today's backup, unless the background job has already sent it. */
+        @JavascriptInterface public void mailToday() { work.execute(() -> mailDone("sent", Mail.send(MainActivity.this, false))); }
         @JavascriptInterface public String mailOption(String name, String value) { Mail.option(MainActivity.this, name, value); return mail(); }
         private void mailDone(String step, String err) { tell("mailDone", "{\"step\":\"" + step + "\",\"err\":" + JSONObject.quote(err) + "}"); }
 
