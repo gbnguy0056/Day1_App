@@ -1,0 +1,55 @@
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+Performing Streamed Install
+Success
+Android 35 ['Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)']
+ok    first run 
+ok    saved in the phone's private files 
+ok    everything is there after the app is killed 
+ok    the page can't reach the internet 
+ok    not even for a picture 
+ok    fonts load from the app 
+ok    follows the phone's dark mode 
+ok    typing with the phone's keyboard 
+ok    the page makes room for the keyboard 
+ok    Back returns to the day 
+ok    an alarm is set 
+ok    the reminder for 11:33 rings with the app in the background 
+ok    the PIN locks Money 
+ok    nothing locked is left on the page 
+ok    wrong PINs are slowed down 
+ok    even the right PIN waits 
+ok    then the right PIN opens it 
+ok    a backup file is saved 
+ok    the file is read, and asks before replacing anything 
+ok    restoring brings everything back 
+ok    a backup file is saved, locked 
+ok    a locked file asks for its password 
+ok    a wrong password is refused 
+ok    the file is read, and asks before replacing anything 
+ok    restoring brings everything back 
+ok    a copy from before the restore is kept 
+ok    a wrong mail password is explained 
+Session.login_data is deprecated and will be removed in version 2.0
+ok    the code email arrives 
+ok    nothing is sent before the address is approved 
+ok    not even on request 
+ok    a wrong code is refused 
+Session.login_data is deprecated and will be removed in version 2.0
+ok    approving sends the first backup 
+ok    the attachment is a full copy of the data 
+ok    with no passwords in it 
+ok    the mail password is stored encrypted 
+Session.login_data is deprecated and will be removed in version 2.0
+ok    with a file password, the attachment is locked 
+ok    no internet is explained 
+ok    the daily job waits for internet 
+Session.login_data is deprecated and will be removed in version 2.0
+ok    the next day's backup goes out by itself, with the app closed 
+ok    and only once a day 
+ok    reminders survive a restart 
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 755 ms
+ok    the release build opens 
+ok    no crashes 
