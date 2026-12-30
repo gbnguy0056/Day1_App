@@ -70,7 +70,7 @@ sh(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
 p = start()
 shot("1-first-run")
 if API < 30:
-    check("needs an update" in p("document.body.innerText"), "an outdated phone is told what to update")
+    check(until(lambda: "needs an update" in p("document.body.innerText"), 20), "an outdated phone is told what to update")
     sys.exit(bool(bad))
 
 p("""(()=>{$('h-why').value='To have time for the people I love';$('h-cur').value='P';$('h-cc').value='267';document.querySelector('.hello .pri').click()})()""")
@@ -154,7 +154,7 @@ for word in ("", "open sesame"):
     check(until(lambda: p("RS.step") == "ask", 20), "the file is read, and asks before replacing anything", p("JSON.stringify([RS.step,RS.msg])"))
     time.sleep(0.5); shot("13-restore" + ("-locked" if word else ""))
     p("A.restoreyes()")
-    check(p("JSON.stringify(split(S))") == before, "restoring brings everything back")
+    check(json.loads(p("JSON.stringify(split(S))")) == json.loads(before), "restoring brings everything back")
 check(p("JSON.parse(PHONE.copies()).some(c=>c.includes('before-restore'))"), "a copy from before the restore is kept")
 
 # the backup email
