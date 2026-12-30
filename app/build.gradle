@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+// The version lives in version.properties, so a release is one small edit.
+def v = new Properties()
+file('../version.properties').withInputStream { v.load(it) }
+
+android {
+    namespace = 'app.day1page'
+    compileSdk = 35
+    defaultConfig {
+        applicationId = 'app.day1page'
+        minSdk = 26
+        targetSdk = 35
+        versionCode = v.code.toInteger()
+        versionName = v.name
+    }
+    buildTypes {
+        // Release APKs come out unsigned. They are signed with the private key, which is never in this repo.
+        release { minifyEnabled = false }
+        // The test build installs beside the real app, so testing never touches real data.
+        debug { applicationIdSuffix = '.test' }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    lint { abortOnError = false }
+}

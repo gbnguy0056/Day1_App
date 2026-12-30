@@ -1,0 +1,69 @@
+name: Build the app
+
+on:
+  push:
+    branches: [main, dev]
+    paths-ignore: ['README.md', 'docs/**', 'download/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        android: [29, 34, 35]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+
+      - name: Certificate for the test mail server
+        run: |
+          mkdir -p out app/src/debug/res/raw
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout out/k.pem -out app/src/debug/res/raw/testca.pem -days 2 -subj "/CN=Day 1 test" -addext "subjectAltName=DNS:mail.day1.test,IP:10.0.2.2"
+
+      - name: Build
+        run: gradle assembleRelease assembleDebug --no-daemon --console=plain 2>&1 | tee out/build.log; exit ${PIPESTATUS[0]}
+
+      - name: Try it on an Android phone emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          python3 -m pip install --quiet aiosmtpd websocket-client
+          bash tests/emulator.sh ${{ matrix.android }} 2>&1 | tee out/phone.log; exit ${PIPESTATUS[0]}
+
+      # With the two signing secrets set (see the README), a new version number on main becomes a release by itself.
+      - name: Publish the release
+        if: github.ref == 'refs/heads/main' && matrix.android == 34
+        env:
+          KEY: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(sed -n 's/^name=//p' version.properties)
+          if [ -z "$KEY" ]; then echo "No signing key set, so nothing to publish."; exit 0; fi
+          if gh release view "$V" > /dev/null 2>&1; then echo "$V is already out."; exit 0; fi
+          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          echo "$KEY" | base64 -d > /tmp/key.p12
+          $B/zipalign -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk Day1.apk
+          $B/apksigner sign --ks /tmp/key.p12 --ks-key-alias day1 --ks-pass env:KEY_PASSWORD Day1.apk
+          rm /tmp/key.p12
+          gh release create "$V" Day1.apk --title "Day 1 ${V#v}" --generate-notes
+
+      - name: Hand over the results
+        if: always() && github.ref == 'refs/heads/dev'
+        run: |
+          rm -f out/k.pem
+          cp app/build/outputs/apk/release/*.apk out/day1-unsigned.apk || true
+          cd out && git init -q -b "builds-${{ matrix.android }}" && git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "builds-${{ matrix.android }}"

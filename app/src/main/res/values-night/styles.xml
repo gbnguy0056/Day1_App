@@ -1,0 +1,10 @@
+<resources>
+    <color name="paper">#15131C</color>
+    <color name="ink">#FF8EA9</color>
+    <style name="Day1" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/ink</item>
+    </style>
+</resources>
