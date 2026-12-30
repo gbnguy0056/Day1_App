@@ -2,7 +2,7 @@
 
 A planner for your whole day on one page: hours, habits, training, people, money, goals and a journal. Type anything into one line and it lands in the right place. For Android 8 and newer.
 
-**[Download Day1.apk](https://github.com/gbnguy0056/Day1_App/releases/latest/download/Day1.apk)**
+**[Download Day1.apk](https://github.com/gbnguy0056/Day1_App/raw/main/download/Day1.apk)** (version 1.0.0, under 1 MB)
 
 <p>
   <img src="docs/day.png" width="200" alt="The day, hour by hour, with highlighted blocks">
@@ -96,10 +96,10 @@ Tests: `node tests/page_test.js` checks the page (needs Playwright), `sudo pytho
 
 ### Releasing a new version
 
-1. Change `name` and `code` in `version.properties`. `code` must go up by at least 1.
+1. Change `name` and `code` in `version.properties`. `code` must go up by at least 1. Change the version beside the download link too.
 2. Push to `main`.
 
-GitHub signs and publishes it if the repository has these two secrets, under **Settings → Secrets and variables → Actions**: `KEYSTORE_BASE64` (the signing key file, base64-encoded) and `KEYSTORE_PASSWORD`. Keep the signing key safe and out of this repository. Android only installs an update that is signed with the same key.
+GitHub tests it, signs it and replaces `download/Day1.apk` if the repository has these two secrets, under **Settings → Secrets and variables → Actions**: `KEYSTORE_BASE64` (the signing key file, base64-encoded) and `KEYSTORE_PASSWORD`. Keep the signing key safe and out of this repository. Android only installs an update that is signed with the same key.
 
 ## Credits
 

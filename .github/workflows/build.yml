@@ -41,23 +41,25 @@ jobs:
           python3 -m pip install --quiet aiosmtpd websocket-client
           bash tests/emulator.sh ${{ matrix.android }} 2>&1 | tee out/phone.log; exit ${PIPESTATUS[0]}
 
-      # With the two signing secrets set (see the README), a new version number on main becomes a release by itself.
-      - name: Publish the release
+      # With the two signing secrets set (see the README), a new version on main is signed and put in download/ by itself.
+      - name: Sign the new version
         if: github.ref == 'refs/heads/main' && matrix.android == 34
         env:
           KEY: ${{ secrets.KEYSTORE_BASE64 }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          GH_TOKEN: ${{ github.token }}
         run: |
-          V=v$(sed -n 's/^name=//p' version.properties)
-          if [ -z "$KEY" ]; then echo "No signing key set, so nothing to publish."; exit 0; fi
-          if gh release view "$V" > /dev/null 2>&1; then echo "$V is already out."; exit 0; fi
+          V=$(sed -n 's/^name=//p' version.properties)
+          if [ "$V" = "$(cat download/version.txt)" ]; then echo "$V is already in download/."; exit 0; fi
+          if [ -z "$KEY" ]; then echo "::warning::Version $V isn't signed yet: the signing secrets aren't set."; exit 0; fi
           B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           echo "$KEY" | base64 -d > /tmp/key.p12
-          $B/zipalign -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk Day1.apk
-          $B/apksigner sign --ks /tmp/key.p12 --ks-key-alias day1 --ks-pass env:KEY_PASSWORD Day1.apk
+          $B/zipalign -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/Day1.apk
+          $B/apksigner sign --ks /tmp/key.p12 --ks-key-alias day1 --ks-pass env:KEY_PASSWORD /tmp/Day1.apk
           rm /tmp/key.p12
-          gh release create "$V" Day1.apk --title "Day 1 ${V#v}" --generate-notes
+          mv /tmp/Day1.apk download/Day1.apk && echo "$V" > download/version.txt
+          git add download
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -m "Day1.apk $V"
+          git push
 
       - name: Hand over the results
         if: always() && github.ref == 'refs/heads/dev'
